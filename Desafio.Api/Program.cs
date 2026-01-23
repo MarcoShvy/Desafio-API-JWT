@@ -3,6 +3,7 @@ using Desafio.Api.Interfaces;
 using Desafio.Api.Services;
 using Desafio.Api.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,24 +39,15 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-builder.Services.AddProblemDetails(options =>
-{
-    options.CustomizeProblemDetails = context =>
-    {
-
-        context.ProblemDetails.Extensions.Remove("exception");
-        context.ProblemDetails.Extensions.Remove("trace");
-        context.ProblemDetails.Extensions.Remove("traceId");
-    };
-});
-
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("JwtSettings"));
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IFileService, FileService>();
 
-var jwt = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
+var jwt = builder.Configuration
+    .GetSection("JwtSettings")
+    .Get<JwtSettings>()!;
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -66,7 +58,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = jwt!.Issuer,
+            ValidIssuer = jwt.Issuer,
             ValidAudience = jwt.Audience,
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(jwt.Key)),
@@ -78,49 +70,48 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+app.UseExceptionHandler(appBuilder =>
+{
+    appBuilder.Run(async context =>
+    {
+        context.Response.ContentType = "application/json";
+
+        var exception =
+            context.Features.Get<IExceptionHandlerFeature>()?.Error;
+
+        if (exception == null)
+            return;
+
+        var (statusCode, message) = exception switch
+        {
+            ArgumentException =>
+                (StatusCodes.Status400BadRequest, exception.Message),
+
+            UnauthorizedAccessException =>
+                (StatusCodes.Status403Forbidden, exception.Message),
+
+            FileNotFoundException =>
+                (StatusCodes.Status404NotFound, exception.Message),
+
+            _ =>
+                (StatusCodes.Status500InternalServerError,
+                 "Erro interno no servidor")
+        };
+
+        context.Response.StatusCode = statusCode;
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            detail = message
+        });
+    });
+});
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-
 }
-
-app.UseExceptionHandler(exceptionHandlerApp =>
-{
-    exceptionHandlerApp.Run(async context =>
-    {
-        context.Response.ContentType = "application/json";
-        
-        var exceptionHandlerFeature =
-            context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
-
-        if (exceptionHandlerFeature != null)
-        {
-            var exception = exceptionHandlerFeature.Error;
-            
-            var (statusCode, message) = exception switch
-            {
-                ArgumentException => (StatusCodes.Status400BadRequest, exception.Message),
-                UnauthorizedAccessException => (StatusCodes.Status403Forbidden, exception.Message),
-                FileNotFoundException => (StatusCodes.Status404NotFound, exception.Message),
-                _ => (StatusCodes.Status500InternalServerError, "Ocorreu um erro interno no servidor")
-            };
-
-            context.Response.StatusCode = statusCode;
-
-            var response = new
-            {
-                type = $"https://tools.ietf.org/html/rfc9110#section-15.6.{(statusCode / 100)}",
-                title = exception.GetType().Name,
-                status = statusCode,
-                detail = message
-            };
-
-            await context.Response.WriteAsJsonAsync(response);
-        }
-    });
-});
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
