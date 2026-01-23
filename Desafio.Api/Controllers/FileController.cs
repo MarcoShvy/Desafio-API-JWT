@@ -23,4 +23,17 @@ public class FileController : ControllerBase
         var result = await _fileService.ReadAsync(request.Path, ct);
         return Ok(result);
     }
+
+    [HttpPost("write")]
+    public async Task<IActionResult> Write(
+        FileWriteRequestDTO request,
+        CancellationToken ct)
+    {
+        var result = await _fileService.WriteAsync(
+            request.Path,
+            request.Content,
+            ct);
+
+        return Ok(result);
+    }
 }

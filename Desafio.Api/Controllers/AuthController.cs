@@ -17,9 +17,17 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-    public IActionResult Login(AuthRequestDTO request)
+public IActionResult Login(AuthRequestDTO request)
+{
+    try
     {
         var token = _authService.Authenticate(request);
         return Ok(new AuthResponseDTO(token));
     }
+    catch (UnauthorizedAccessException ex)
+    {
+        return Unauthorized(new { message = ex.Message });
+    }
+}
+
 }

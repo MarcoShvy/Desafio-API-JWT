@@ -15,45 +15,49 @@ public class FileService : IFileService
 
     public async Task<FileReadResponseDTO> ReadAsync(string path, CancellationToken ct)
     {
-        try
-        {
-            if (string.IsNullOrWhiteSpace(path))
-                throw new ArgumentException("Caminho inválido");
+        if (string.IsNullOrWhiteSpace(path))
+            throw new ArgumentException("Caminho inválido");
 
-            var fullPath = Path.GetFullPath(Path.Combine(_basePath, path));
+        var fullPath = Path.GetFullPath(Path.Combine(_basePath, path));
 
-            if (!fullPath.StartsWith(_basePath, StringComparison.OrdinalIgnoreCase))
-                throw new UnauthorizedAccessException("Acesso não permitido");
+        if (!fullPath.StartsWith(_basePath, StringComparison.OrdinalIgnoreCase))
+            throw new UnauthorizedAccessException("Acesso não permitido");
 
-            if (!File.Exists(fullPath))
-                throw new FileNotFoundException("Arquivo não encontrado");
+        if (!File.Exists(fullPath))
+            throw new FileNotFoundException("Arquivo não encontrado");
 
-            var content = await File.ReadAllTextAsync(fullPath, ct);
+        var content = await File.ReadAllTextAsync(fullPath, ct);
 
-            return new FileReadResponseDTO(
-                Path.GetFileName(fullPath),
-                content
-            );
-        }
-        catch (ArgumentException)
-        {
-            throw;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            throw;
-        }
-        catch (FileNotFoundException)
-        {
-            throw;
-        }
-        catch (IOException)
-        {
-            throw new IOException("Erro ao ler o arquivo!");
-        }
-        catch (Exception)
-        {
-            throw new Exception("Erro inesperado ao processar o arquivo");
-        }
+        return new FileReadResponseDTO(
+            Path.GetFileName(fullPath),
+            content
+        );
+    }
+
+    public async Task<FileWriteResponseDTO> WriteAsync(
+        string path,
+        string content,
+        CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            throw new ArgumentException("Caminho inválido");
+
+        var fullPath = Path.GetFullPath(Path.Combine(_basePath, path));
+
+        if (!fullPath.StartsWith(_basePath, StringComparison.OrdinalIgnoreCase))
+            throw new UnauthorizedAccessException("Acesso não permitido");
+
+        var existed = File.Exists(fullPath);
+
+        var directory = Path.GetDirectoryName(fullPath);
+        if (!string.IsNullOrWhiteSpace(directory))
+            Directory.CreateDirectory(directory);
+
+        await File.WriteAllTextAsync(fullPath, content ?? string.Empty, ct);
+
+        return new FileWriteResponseDTO(
+            Path.GetFileName(fullPath),
+            existed
+        );
     }
 }

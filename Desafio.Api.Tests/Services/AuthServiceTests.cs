@@ -31,24 +31,24 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public void Authenticate_CredenciaisValidas_DeveRetornarToken()
-    {
-        var request = new AuthRequestDTO("admin", "teste01");
+public void Authenticate_CredenciaisValidas_DeveRetornarToken()
+{
+    var request = new AuthRequestDTO("admin", "teste01");
 
-        
-        var token = _authService.Authenticate(request);
+    var token = _authService.Authenticate(request);
 
-        
-        Assert.False(string.IsNullOrWhiteSpace(token));
+    Assert.False(string.IsNullOrWhiteSpace(token));
 
-        var handler = new JwtSecurityTokenHandler();
-        var jwt = handler.ReadJwtToken(token);
+    var handler = new JwtSecurityTokenHandler();
+    var jwt = handler.ReadJwtToken(token);
 
-        Assert.Equal("desafio-api", jwt.Issuer);
-        Assert.Contains(jwt.Claims, c =>
-    c.Type == ClaimTypes.Name && c.Value == "admin");
+    Assert.Equal("desafio-api", jwt.Issuer);
+    Assert.Contains("desafio-api-client", jwt.Audiences);
 
-    }
+    Assert.Contains(jwt.Claims, c =>
+        c.Type == ClaimTypes.Name && c.Value == "admin");
+}
+
 
     [Fact]
     public void Authenticate_UsuarioInvalido_DeveLancarUnauthorizedAccessException()
