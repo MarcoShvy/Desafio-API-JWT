@@ -4,5 +4,5 @@ namespace Desafio.Api.Interfaces;
 
 public interface IAuthService
 {
-    string Authenticate(AuthRequestDTO request);
+    string Authenticate(AuthRequestDto request);
 }

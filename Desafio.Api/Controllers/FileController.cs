@@ -18,7 +18,7 @@ public class FileController : ControllerBase
     }
 
     [HttpPost("read")]
-    public async Task<IActionResult> Read(FileReadRequestDTO request, CancellationToken ct)
+    public async Task<IActionResult> Read(FileReadRequestDto request, CancellationToken ct)
     {
         var result = await _fileService.ReadAsync(request.Path, ct);
         return Ok(result);
@@ -26,7 +26,7 @@ public class FileController : ControllerBase
 
     [HttpPost("write")]
     public async Task<IActionResult> Write(
-        FileWriteRequestDTO request,
+        FileWriteRequestDto request,
         CancellationToken ct)
     {
         var result = await _fileService.WriteAsync(

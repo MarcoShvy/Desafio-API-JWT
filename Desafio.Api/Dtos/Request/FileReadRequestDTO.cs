@@ -1,3 +1,3 @@
 namespace Desafio.Api.Dtos.Request;
 
-public record FileReadRequestDTO(string Path);
+public record FileReadRequestDto(string Path);

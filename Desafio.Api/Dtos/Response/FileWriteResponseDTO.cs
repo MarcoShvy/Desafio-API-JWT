@@ -1,3 +1,3 @@
 namespace Desafio.Api.Dtos.Response;
 
-public record FileWriteResponseDTO(string FileName, bool Updated);
+public record FileWriteResponseDto(string FileName, bool Updated);

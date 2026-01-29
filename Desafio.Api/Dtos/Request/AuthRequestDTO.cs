@@ -1,3 +1,3 @@
 namespace Desafio.Api.Dtos.Request;
 
-public record AuthRequestDTO(string Username, string Password);
+public record AuthRequestDto(string Username, string Password);

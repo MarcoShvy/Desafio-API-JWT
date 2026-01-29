@@ -17,17 +17,18 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-public IActionResult Login(AuthRequestDTO request)
-{
-    try
+    [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+    public IActionResult Login(AuthRequestDto request)
     {
-        var token = _authService.Authenticate(request);
-        return Ok(new AuthResponseDTO(token));
+        try
+        {
+            var token = _authService.Authenticate(request);
+            return Ok(new AuthResponseDto(token));
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
     }
-    catch (UnauthorizedAccessException ex)
-    {
-        return Unauthorized(new { message = ex.Message });
-    }
-}
 
 }
