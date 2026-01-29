@@ -8,7 +8,9 @@ using Microsoft.Extensions.Configuration;
 using Moq;
 using Xunit;
 
-public class FileServiceTests : IDisposable
+namespace Desafio.Api.Tests.Services
+{
+    public class FileServiceTests : IDisposable
 {
     private readonly string _basePath;
     private readonly FileService _fileService;
@@ -134,7 +136,21 @@ public async Task WriteAsync_ArquivoExistente_DeveSobrescrever()
 
     public void Dispose()
     {
-        if (Directory.Exists(_basePath))
-            Directory.Delete(_basePath, true);
+        Dispose(true);
+        GC.SuppressFinalize(this);
     }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposing && Directory.Exists(_basePath))
+        {
+            Directory.Delete(_basePath, true);
+        }
+    }
+
+    ~FileServiceTests()
+    {
+        Dispose(false);
+    }
+}
 }
