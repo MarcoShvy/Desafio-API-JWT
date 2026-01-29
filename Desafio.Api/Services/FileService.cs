@@ -13,7 +13,7 @@ public class FileService : IFileService
             ?? throw new InvalidOperationException("BasePath não configurado");
     }
 
-    public async Task<FileReadResponseDTO> ReadAsync(string path, CancellationToken ct)
+    public async Task<FileReadResponseDto> ReadAsync(string path, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(path))
             throw new ArgumentException("Caminho inválido");
@@ -28,13 +28,13 @@ public class FileService : IFileService
 
         var content = await File.ReadAllTextAsync(fullPath, ct);
 
-        return new FileReadResponseDTO(
+        return new FileReadResponseDto(
             Path.GetFileName(fullPath),
             content
         );
     }
 
-    public async Task<FileWriteResponseDTO> WriteAsync(
+    public async Task<FileWriteResponseDto> WriteAsync(
         string path,
         string content,
         CancellationToken ct)
@@ -55,7 +55,7 @@ public class FileService : IFileService
 
         await File.WriteAllTextAsync(fullPath, content ?? string.Empty, ct);
 
-        return new FileWriteResponseDTO(
+        return new FileWriteResponseDto(
             Path.GetFileName(fullPath),
             existed
         );

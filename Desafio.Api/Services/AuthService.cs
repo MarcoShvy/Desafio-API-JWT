@@ -11,20 +11,24 @@ namespace Desafio.Api.Services;
 
 public class AuthService : IAuthService
 {
-    private const string User = "admin";
-    private const string Password = "teste01";
-
     private readonly JwtSettings _jwt;
+    private readonly AuthSettings _auth;
 
-    public AuthService(IOptions<JwtSettings> jwtOptions)
+    public AuthService(
+        IOptions<JwtSettings> jwtOptions,
+        IOptions<AuthSettings> authOptions)
     {
         _jwt = jwtOptions.Value;
+        _auth = authOptions.Value;
     }
 
-    public string Authenticate(AuthRequestDTO request)
+    public string Authenticate(AuthRequestDto request)
     {
-        if (request.Username != User || request.Password != Password)
+        if (request.Username != _auth.User ||
+            request.Password != _auth.Password)
+        {
             throw new UnauthorizedAccessException("Usuário ou senha inválidos");
+        }
 
         var claims = new[]
         {

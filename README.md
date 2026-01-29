@@ -47,6 +47,14 @@ POST /files/read com token bearer
 
 retorna conteúdo do arquivo
 
+POST /files/write com token bearer
+
+{
+  "path": "filepath.txt",
+  "content": "conteudo do arquivo a ser criado"
+}
+
+
 ##Testes
 
 Para executar os testes:

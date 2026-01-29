@@ -1,0 +1,6 @@
+{
+    "sonarlint.connectedMode.project": {
+        "connectionId": "https-sonar-montreal-com-br-",
+        "projectKey": "CNB-API-DETRAN_CNB-API-DETRAN"
+    }
+}
