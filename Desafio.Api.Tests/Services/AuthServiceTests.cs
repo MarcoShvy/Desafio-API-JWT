@@ -32,7 +32,7 @@ namespace Desafio.Api.Tests.Services
             var authSettings = new AuthSettings
             {
                 User = "admin",
-                Password = "teste01"
+                Password = "teste01" // NOSONAR - test credential
             };
 
             var authOptionsMock = new Mock<IOptions<AuthSettings>>();
