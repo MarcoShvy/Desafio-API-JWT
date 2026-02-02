@@ -22,8 +22,7 @@ steps:
     SonarQube: 'SonarQube'
     scannerMode: 'dotnet'
     configMode: 'manual'
-    cliProjectKey: 'MONTREAL-ARQUITETURA-ESTUDOS_MONTREAL-ARQUITETURA-ESTUDOS_bc2421c4-9a9b-4f5d-aea4-b2241c22993e'
-    cliProjectName: 'MONTREAL-ARQUITETURA-ESTUDOS'
+    projectKey: 'MONTREAL-ARQUITETURA-ESTUDOS_MONTREAL-ARQUITETURA-ESTUDOS_bc2421c4-9a9b-4f5d-aea4-b2241c22993e'
     extraProperties: |
       sonar.exclusions=**/Program.cs,**/AuthSettings.cs,**/*Tests/**,**/*.Tests/**
       sonar.coverage.exclusions=**/*Controller.cs
@@ -52,7 +51,7 @@ steps:
 - task: PublishCodeCoverageResults@2
   displayName: 'Publish code coverage'
   inputs:
-    codecoverageTool: 'Cobertura'
+    codeCoverageTool: 'Cobertura'
     summaryFileLocation: '$(Agent.TempDirectory)/**/coverage.cobertura.xml'
 
 - task: SonarQubeAnalyze@8
