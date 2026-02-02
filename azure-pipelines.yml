@@ -21,12 +21,13 @@ steps:
   inputs:
     SonarQube: 'SonarQube'
     scannerMode: 'dotnet'
-    projectKey: 'MONTREAL-ARQUITETURA-ESTUDOS_MONTREAL-ARQUITETURA-ESTUDOS_bc2421c4-9a9b-4f5d-aea4-b2241c22993e'
+    configMode: 'manual'
+    cliProjectKey: 'MONTREAL-ARQUITETURA-ESTUDOS_MONTREAL-ARQUITETURA-ESTUDOS_bc2421c4-9a9b-4f5d-aea4-b2241c22993e'
+    cliProjectName: 'MONTREAL-ARQUITETURA-ESTUDOS'
     extraProperties: |
       sonar.exclusions=**/Program.cs,**/AuthSettings.cs,**/*Tests/**,**/*.Tests/**
       sonar.coverage.exclusions=**/*Controller.cs
       sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/*/coverage.opencover.xml
-      sonar.branch.name=
 
 - task: DotNetCoreCLI@2
   displayName: 'Restore NuGet packages'
@@ -51,7 +52,7 @@ steps:
 - task: PublishCodeCoverageResults@2
   displayName: 'Publish code coverage'
   inputs:
-    codeCoverageTool: 'Cobertura'
+    codecoverageTool: 'Cobertura'
     summaryFileLocation: '$(Agent.TempDirectory)/**/coverage.cobertura.xml'
 
 - task: SonarQubeAnalyze@8
