@@ -20,7 +20,7 @@ steps:
 - task: SonarQubePrepare@8
   inputs:
     SonarQube: 'SonarQube'
-    scannerMode: 'MSBuild'
+    scannerMode: 'dotnet'
     projectKey: 'MONTREAL-ARQUITETURA-ESTUDOS_MONTREAL-ARQUITETURA-ESTUDOS_bc2421c4-9a9b-4f5d-aea4-b2241c22993e'
     extraProperties: |
       sonar.exclusions=**/Program.cs,**/AuthSettings.cs,**/*Tests/**,**/*.Tests/**
