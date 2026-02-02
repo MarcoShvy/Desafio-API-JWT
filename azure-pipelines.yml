@@ -26,6 +26,7 @@ steps:
       sonar.exclusions=**/Program.cs,**/AuthSettings.cs,**/*Tests/**,**/*.Tests/**
       sonar.coverage.exclusions=**/*Controller.cs
       sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/*/coverage.opencover.xml
+      sonar.branch.name=
 
 - task: DotNetCoreCLI@2
   displayName: 'Restore NuGet packages'
