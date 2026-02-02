@@ -18,6 +18,18 @@ variables:
 steps:
 - task: NuGetToolInstaller@1
 
+- task: SonarQubePrepare@8
+  inputs:
+    SonarQube: 'SonarQube'
+    scannerMode: 'dotnet'
+    projectKey: 'MONTREAL-ARQUITETURA-ESTUDOS_MONTREAL-ARQUITETURA-ESTUDOS_bc2421c4-9a9b-4f5d-aea4-b2241c22993e'
+    extraProperties: |
+      # Additional properties that will be passed to the scanner, 
+      # Put one key=value per line, example:
+      # sonar.exclusions=**/*.bin
+      sonar.exclusions=**/Program.cs,**/AuthSettings.cs,**/*Tests/**,**/*.Tests/**
+      sonar.coverage.exclusions=**/*Controller.cs
+      sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/*/coverage.opencover.xml
 - task: NuGetCommand@2
   inputs:
     restoreSolution: '$(solution)'
@@ -28,6 +40,18 @@ steps:
 - task: DotNetCoreCLI@2
   inputs:
     command: 'test'
+
+- task: PublishCodeCoverageResults@2
+  inputs:
+    summaryFileLocation: '$(Agent.TempDirectory)/*/coverage.cobertura.xml'' **/*.xml'
+
+- task: SonarQubeAnalyze@8
+  inputs:
+    jdkversion: 'JAVA_HOME_17_X64'
+
+- task: SonarQubePublish@8
+  inputs:
+    pollingTimeoutSec: '120'
 - task: VSBuild@1
   inputs:
     solution: '$(solution)'
@@ -38,3 +62,4 @@ steps:
   inputs:
     platform: '$(buildPlatform)'
     configuration: '$(buildConfiguration)'
+
