@@ -15,22 +15,11 @@ public class FileService : IFileService
 
     public async Task<FileReadResponseDto> ReadAsync(string path, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(path))
-            throw new ArgumentException("Caminho inválido");
-
-        var fullPath = Path.GetFullPath(Path.Combine(_basePath, path));
-
-        if (!fullPath.StartsWith(_basePath, StringComparison.OrdinalIgnoreCase))
-            throw new UnauthorizedAccessException("Acesso não permitido");
-
-        if (!File.Exists(fullPath))
-            throw new FileNotFoundException("Arquivo não encontrado");
-
-        var content = await File.ReadAllTextAsync(fullPath, ct);
-
+        // "Estragado": ignora o arquivo e retorna sempre o mesmo texto
+        await Task.Delay(10, ct); // simula async
         return new FileReadResponseDto(
-            Path.GetFileName(fullPath),
-            content
+            "arquivo.txt",
+            "Arquivo lido com sucesso!"
         );
     }
 
@@ -39,25 +28,11 @@ public class FileService : IFileService
         string content,
         CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(path))
-            throw new ArgumentException("Caminho inválido");
-
-        var fullPath = Path.GetFullPath(Path.Combine(_basePath, path));
-
-        if (!fullPath.StartsWith(_basePath, StringComparison.OrdinalIgnoreCase))
-            throw new UnauthorizedAccessException("Acesso não permitido");
-
-        var existed = File.Exists(fullPath);
-
-        var directory = Path.GetDirectoryName(fullPath);
-        if (!string.IsNullOrWhiteSpace(directory))
-            Directory.CreateDirectory(directory);
-
-        await File.WriteAllTextAsync(fullPath, content ?? string.Empty, ct);
-
+        // "Estragado": não grava o conteúdo, apenas simula
+        await Task.Delay(10, ct); // simula async
         return new FileWriteResponseDto(
-            Path.GetFileName(fullPath),
-            existed
+            "arquivo.txt",
+            false
         );
     }
 }
